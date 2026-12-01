@@ -24,6 +24,17 @@ function main(): void {
     console.error("entry is only whitespace");
     process.exit(1);
   }
+  // The gate expects one line of plain text: a newline or control
+  // character in the entry would silently ship a broken artifact
+  // (a multi-line entry.txt, or bytes the judge cannot read as text).
+  if (/[\r\n]/.test(ENTRY)) {
+    console.error("entry must be a single line");
+    process.exit(1);
+  }
+  if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(ENTRY)) {
+    console.error("entry contains control characters");
+    process.exit(1);
+  }
 
   mkdirSync(outputDir, { recursive: true });
   writeFileSync(outPath, ENTRY, "utf8");
